@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Tracker</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 700px;
+         margin: 30px auto; padding: 0 16px; background: #f4f6f8; }
+  h1 { color: #1f4e79; }
+  input, select, button { padding: 8px; margin: 4px;
+         border: 1px solid #ccc; border-radius: 6px; }
+  button { background: #1f4e79; color: white; cursor: pointer; }
+  ul { list-style: none; padding: 0; }
+  li { background: white; padding: 12px; margin: 8px 0; border-radius: 8px;
+       box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+</style>
+<h1>Placement Tracker</h1>
+<input id="company" placeholder="Company name">
+<input id="role" placeholder="Job role">
+<input id="date" type="date">
+<select id="status">
+  <option>Applied</option>
+  <option>Shortlisted</option>
+  <option>Selected</option>
+  <option>Rejected</option>
+</select>
+<button onclick="add()">Add</button>
+<p>Filter:
+  <select id="filter" onchange="show()">
+    <option>All</option>
+    <option>Applied</option>
+    <option>Shortlisted</option>
+    <option>Selected</option>
+    <option>Rejected</option>
+  </select>
+</p>
+<ul id="list"></ul>
+
+<script>
+  let apps = JSON.parse(localStorage.getItem("apps") || "[]");
+  const val = id => document.getElementById(id).value.trim();
+
+ let editing = null;
+
+function add() {
+  if (!val("company")) return alert("Company name podunga");
+  const item = { company: val("company"), role: val("role"),
+                 date: val("date"), status: val("status") };
+  if (editing === null) apps.push(item);
+  else apps[editing] = item;
+  editing = null;
+  save();
+}
+
+function edit(i) {
+  editing = i;
+  for (const key of ["company", "role", "date", "status"])
+    document.getElementById(key).value = apps[i][key];
+}
+
+function remove(i) {
+  apps.splice(i, 1);
+  editing = null;
+  save();
+}
+
+  function save() {
+    localStorage.setItem("apps", JSON.stringify(apps));
+    show();
+  }
+
+  function show() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    apps.forEach((a, i) => {
+      const li = document.createElement("li");
+      li.textContent = `${a.company} | ${a.role} | ${a.date} | ${a.status} `;
+      const btn = document.createElement("button");
+      btn.textContent = "Delete";
+      btn.onclick = () => remove(i);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  show();
+  function show() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  apps.forEach((a, i) => {
+    if (val("filter") !== "All" && a.status !== val("filter")) return;
+    const li = document.createElement("li");
+    li.textContent = `${a.company} | ${a.role} | ${a.date} | ${a.status} `;
+    for (const [label, action] of [["Edit", edit], ["Delete", remove]]) {
+      const btn = document.createElement("button");
+      btn.textContent = label;
+      btn.onclick = () => action(i);
+      li.appendChild(btn);
+    }
+    list.appendChild(li);
+  });
+}
+</script>
