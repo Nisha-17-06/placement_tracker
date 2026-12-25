@@ -48,6 +48,8 @@ function add() {
   if (editing === null) apps.push(item);
   else apps[editing] = item;
   editing = null;
+    for (const id of ["company", "role", "date"])
+    document.getElementById(id).value = "";
   save();
 }
 
